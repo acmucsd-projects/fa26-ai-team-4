@@ -7,13 +7,13 @@ unet = UNet2DConditionModel.from_pretrained(
 
 # Widen conv_in from 4 -> 12 channels, new channels zero-initialized
 old = unet.conv_in
-new = torch.nn.Conv2d(12, old.out_channels, old.kernel_size, old.stride, old.padding)
+new = torch.nn.Conv2d(8, old.out_channels, old.kernel_size, old.stride, old.padding)
 with torch.no_grad():
     new.weight.zero_()
     new.weight[:, :4] = old.weight
     new.bias.copy_(old.bias)
 unet.conv_in = new
-unet.register_to_config(in_channels=12)
+unet.register_to_config(in_channels=8)
 
 # Turn ArcFace (512) + age embedding into 4 cross-attention tokens of dim 768
 class CondProjector(torch.nn.Module):
@@ -30,10 +30,10 @@ class CondProjector(torch.nn.Module):
 #     t, encoder_hidden_states=cond_projector(arc, age)).sample
 
 if __name__ == "__main__":
-    x = torch.randn(1, 12, 64, 64)          # noisy latent + 2 image latents
+    x = torch.randn(1, 8, 32, 32)       # noisy target latent + source latent
     t = torch.tensor([10])
     arc = torch.randn(1, 512)
-    age = torch.randn(1, 64)                 # 64 is a placeholder age size
-    proj = CondProjector(age_dim=64)
+    age = torch.randn(1, 512)
+    proj = CondProjector(age_dim=512)
     out = unet(x, t, encoder_hidden_states=proj(arc, age)).sample
-    print(out.shape)                         # expect [1, 4, 64, 64]
+    print(out.shape)                    # expect [1, 4, 32, 32]
