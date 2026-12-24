@@ -1,13 +1,14 @@
-import random, numpy as np, pandas as pd, torch
+import numpy as np, pandas as pd, torch
 from pathlib import Path
 from PIL import Image
 from torch.utils.data import Dataset
 
 class AgePairDataset(Dataset):
-    def __init__(self, csv_path, root):
+    def __init__(self, csv_path, root, split="train"):
         self.root = Path(root)
         df = pd.read_csv(csv_path)
-        self.people = [g for _, g in df.groupby("name") if g["age"].nunique() >= 2]
+        df = df[df["split"] == split]
+        self.people = [g for _, g in df.groupby("person_id") if g["age"].nunique() >= 2]
 
     def __len__(self):
         return len(self.people)
