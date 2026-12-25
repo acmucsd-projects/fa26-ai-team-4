@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+.ipynb_checkpoints/
+*.jpg
+*.png
+*.tar
+*.task
+*.safetensors
+*.json
+normalize.ipynb 
+imdb_crop/imdb.mat
+wiki_crop/wiki.mat
