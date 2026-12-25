@@ -7,6 +7,7 @@ __pycache__/
 *.task
 *.safetensors
 *.json
+*.zip
 normalize.ipynb 
 imdb_crop/imdb.mat
 wiki_crop/wiki.mat
